@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee List</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f7fb; }
+        .container { max-width: 1000px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h1 { color: #2a6ebb; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e4e8ed; }
+        th { background: #f1f6ff; }
+        button, .button-link { background: #2a6ebb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+        button.delete { background: #d9534f; }
+        button.update { background: #f0ad4e; }
+        .top-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .top-actions a { margin-top: 0; }
+        .status { margin-top: 12px; color: #1a7f37; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-actions">
+            <div>
+                <h1>Employee List</h1>
+                <p>Manage saved employees: update, delete, or create new records.</p>
+                <p><strong>Total Employees:</strong> <span id="employeeCount" th:text="${employees.size()}">0</span></p>
+            </div>
+            <a class="button-link" href="/">Add New Employee</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${employees.empty}">
+                    <td colspan="5" style="text-align:center; padding:24px; color:#555;">No employees found. Add an employee from the home page and refresh this list.</td>
+                </tr>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.id}"></td>
+                    <td th:text="${employee.name}"></td>
+                    <td th:text="${employee.dept}"></td>
+                    <td th:text="${employee.salary}"></td>
+                    <td>
+                        <a class="button-link" th:href="@{'/employee-view'(id=${employee.id})}">View</a>
+                        <button class="update" type="button" th:attr="data-id=${employee.id}" onclick="onUpdate(this)">Update</button>
+                        <button class="delete" type="button" th:attr="data-id=${employee.id}" onclick="onDelete(this)">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        async function onDelete(button) {
+            const id = button.getAttribute('data-id');
+            if (!confirm('Delete employee #' + id + '?')) return;
+            try {
+                const res = await fetch('/employee/' + id, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Delete failed: ' + res.status);
+                const row = button.closest('tr');
+                row.remove();
+                const countEl = document.getElementById('employeeCount');
+                const currentCount = parseInt(countEl.textContent, 10) || 0;
+                countEl.textContent = Math.max(0, currentCount - 1);
+                const statusEl = document.getElementById('status');
+                statusEl.textContent = 'Employee deleted successfully.';
+            } catch (err) {
+                document.getElementById('status').textContent = 'Delete error: ' + err.message;
+            }
+        }
+
+        function onUpdate(button) {
+            const id = button.getAttribute('data-id');
+            window.location.href = '/employee-view?id=' + id;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f7fb; }
+        .container { max-width: 700px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h1 { color: #2a6ebb; }
+        .field { margin: 16px 0; }
+        .field label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .field input { width: 100%; padding: 10px 12px; border: 1px solid #ccd6df; border-radius: 8px; }
+        .actions { margin-top: 24px; display:flex; gap:12px; flex-wrap:wrap; }
+        button, a { background: #2a6ebb; color: #fff; text-decoration:none; border:none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+        button.delete { background: #d9534f; }
+        button.view-only { background: #6c757d; }
+        .status { margin-top: 14px; color: #1a7f37; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div th:if="${employee != null}">
+            <h1>Employee Details</h1>
+            <p>View and edit the selected employee record.</p>
+            <input type="hidden" id="employeeId" th:value="${employee.id}" />
+
+            <div class="field">
+                <label>ID Number</label>
+                <input type="text" id="idValue" th:value="${employee.id}" disabled />
+            </div>
+            <div class="field">
+                <label>Name</label>
+                <input type="text" id="name" th:value="${employee.name}" disabled />
+            </div>
+            <div class="field">
+                <label>Department</label>
+                <input type="text" id="dept" th:value="${employee.dept}" disabled />
+            </div>
+            <div class="field">
+                <label>Salary</label>
+                <input type="number" id="salary" step="0.01" th:value="${employee.salary}" disabled />
+            </div>
+
+            <div class="actions">
+                <button id="editBtn" type="button">Edit</button>
+                <button id="saveBtn" type="button" disabled>Save</button>
+                <button id="deleteBtn" class="delete" type="button">Delete</button>
+                <a class="view-only" href="/employees">Back to List</a>
+            </div>
+
+            <div id="status" class="status"></div>
+        </div>
+        <div th:unless="${employee != null}" style="margin-top:24px; color:#d9534f;">
+            <h2>Employee Not Found</h2>
+            <p>The requested employee record could not be loaded. Please return to the employee list and try again.</p>
+            <a class="view-only" href="/employees">Back to List</a>
+        </div>
+    </div>
+
+    <script>
+        const editBtn = document.getElementById('editBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const statusEl = document.getElementById('status');
+        const nameInput = document.getElementById('name');
+        const deptInput = document.getElementById('dept');
+        const salaryInput = document.getElementById('salary');
+        const employeeId = document.getElementById('employeeId').value;
+
+        editBtn.addEventListener('click', () => {
+            nameInput.disabled = false;
+            deptInput.disabled = false;
+            salaryInput.disabled = false;
+            saveBtn.disabled = false;
+            statusEl.textContent = 'You can now edit the fields and click Save.';
+        });
+
+        saveBtn.addEventListener('click', async () => {
+            const payload = {
+                name: nameInput.value,
+                dept: deptInput.value,
+                salary: parseFloat(salaryInput.value)
+            };
+            try {
+                statusEl.textContent = 'Saving...';
+                const res = await fetch('/employee/' + employeeId, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Save failed: ' + res.status);
+                statusEl.textContent = 'Saved successfully.';
+                const data = await res.json();
+                window.location.reload();
+            } catch (err) {
+                statusEl.textContent = 'Save error: ' + err.message;
+            }
+        });
+
+        deleteBtn.addEventListener('click', async () => {
+            if (!confirm('Delete this employee?')) return;
+            try {
+                statusEl.textContent = 'Deleting...';
+                const res = await fetch('/employee/' + employeeId, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Delete failed: ' + res.status);
+                window.location.href = '/employees';
+            } catch (err) {
+                statusEl.textContent = 'Delete error: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>

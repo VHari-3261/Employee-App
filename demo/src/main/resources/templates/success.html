@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success!</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f7fb; }
+        .container { max-width: 600px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h1 { color: #248a5f; margin-bottom: 10px; }
+        h3 { font-weight: normal; color: #333; }
+        .details { margin-top: 24px; }
+        .details p { margin: 10px 0; }
+        a { display: inline-block; margin-top: 20px; text-decoration: none; color: #fff; background: #248a5f; padding: 10px 16px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div th:if="${submittedData != null}">
+            <h1>Success</h1>
+            <h3>Your employee details were saved successfully.</h3>
+            <div class="details">
+                <p><strong>ID Number:</strong> <span th:text="${submittedData.id}"></span></p>
+                <p><strong>Name:</strong> <span th:text="${submittedData.name}"></span></p>
+                <p><strong>Department:</strong> <span th:text="${submittedData.dept}"></span></p>
+                <p><strong>Salary:</strong> <span th:text="${submittedData.salary}"></span></p>
+            </div>
+            <div class="actions">
+                <a href="/">Add New Employee</a>
+                <a th:if="${submittedData != null && submittedData.id != null}" th:href="@{/employee-view(id=${submittedData.id})}">View Details</a>
+                <a href="/employees">View Employee List</a>
+            </div>
+        </div>
+        <div th:unless="${submittedData != null}">
+            <h1>Success</h1>
+            <h3>No saved employee details are available.</h3>
+            <p>Please submit the form again or return to the employee list.</p>
+            <div class="actions">
+                <a href="/">Add New Employee</a>
+                <a href="/employees">View Employee List</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
