@@ -18,10 +18,8 @@ import com.example.rest.services.service;
 
 @Controller
 public class ViewController {
-
     @Autowired
     private service employeeService;
-
     @GetMapping("/")
     public String index() {
         return "index";
